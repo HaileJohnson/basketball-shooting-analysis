@@ -1,82 +1,224 @@
 # Basketball Shooting Mechanics: Applying Predictive Analytics to Shooting Performance
 
-This project uses synthetic basketball shooting data and machine learning to examine how shooting mechanics relate to shooting performance. The goal is to identify mechanical characteristics associated with made and missed shots and demonstrate how predictive analytics can identify intentionally flawed shooting form.
+## Project Overview
 
-## Problem Statement
+This project explores how basketball shooting mechanics relate to shooting performance using synthetic data and predictive analytics. The goal is to identify patterns in shooting mechanics, evaluate intentionally flawed shooting form, and determine which individual mechanics have the strongest statistical relationship with missed shots.
 
-Shooting mechanics can influence the consistency and effectiveness of a basketball player's shot. Differences in body positioning, balance, and release technique may be associated with changes in shooting performance.
+The project uses four shooting mechanics:
 
-This project examines four shooting mechanics: elbow alignment, body lean, knee bend, and release height. It also uses a classification model to distinguish between normal and intentionally flawed shooting mechanics. The broader analysis compares these mechanical measurements between made and missed attempts rather than attempting to predict whether an individual shot will go in.
+- Elbow alignment
+- Body lean
+- Knee bend
+- Release height
 
-The findings could be useful to basketball coaches, players, and sports analysts interested in understanding shooting mechanics and identifying areas that may need improvement.
+The project has two main analytical components. First, machine-learning models classify shooting form as normal or intentionally flawed. Second, a separate statistical analysis compares made and missed shots to identify which individual mechanic has the strongest relationship with missed attempts.
 
-## Data
+The purpose is not simply to predict whether a basketball shot will go in. Instead, the project explores how data analysis can help identify mechanical characteristics that may be worth examining when evaluating shooting performance.
 
-The dataset contains 200 synthetic basketball shot attempts and six columns:
+## Project Objectives
 
-- `elbow_alignment`: Measurement representing elbow alignment.
-- `body_lean`: Measurement representing body lean.
-- `knee_bend`: Measurement representing knee bend.
-- `release_height`: Measurement representing release height.
-- `flawed_form`: Classification label identifying normal (0) and intentionally flawed (1) mechanics.
-- `shot_made`: Outcome identifying a missed (0) or made (1) shot.
+- Create and analyze synthetic basketball shooting data.
+- Identify intentionally flawed shooting mechanics using classification models.
+- Compare logistic regression and decision tree performance.
+- Evaluate and refine the models using cross-validation and hyperparameter tuning.
+- Compare the average measurements of shooting mechanics between made and missed shots.
+- Use standardized statistical differences to rank mechanics by their relationship with missed shots.
+- Generate an automated written interpretation identifying the mechanic with the strongest observed relationship.
 
-The dataset was generated using Python, NumPy, and pandas because real shooting data was unavailable. The four mechanical measurements were initially generated using random distributions. For attempts labeled as flawed, the measurements were intentionally adjusted to represent changes in shooting form. These adjustments included increased elbow alignment and body lean measurements, decreased knee bend, and lower release height.
+## Dataset
 
-Shot outcomes were also generated using programmed probabilities. Normal-form attempts had approximately a 70% probability of being made, while flawed-form attempts had approximately a 35% probability. These relationships were intentionally created rather than discovered through real-world observations.
+The project uses two synthetic datasets created for testing and analysis.
 
-The dataset contained no missing values or duplicate rows, so no rows needed to be removed or imputed.
+### Original Dataset
+
+The original dataset contains 200 basketball shot attempts. Shooting mechanics were generated with intentionally different patterns between normal and flawed shooting form. Shot outcomes were also programmed to demonstrate a relationship between shooting form and whether a shot was made or missed.
+
+File: `data/raw/synthetic_shots.csv`
+
+### Alternate Elbow Alignment Dataset
+
+A second dataset was created to test whether the statistical analysis could identify a different mechanic when the underlying data patterns changed. In this dataset, elbow alignment was intentionally designed to have the strongest relationship with shot outcomes.
+
+File: `data/raw/synthetic_shots_elbow_test.csv`
+
+### Dataset Features
+
+| Column | Description |
+|---|---|
+| `elbow_alignment` | Measurement representing elbow alignment during a shot |
+| `body_lean` | Measurement representing body lean |
+| `knee_bend` | Measurement representing knee bend |
+| `release_height` | Measurement representing release height |
+| `flawed_form` | Classification label: 0 = normal form, 1 = intentionally flawed form |
+| `shot_made` | Shot outcome: 0 = missed, 1 = made |
+
+The datasets are synthetic and are intended to test the project's analytical methods. They do not represent actual player tracking data.
 
 ## Methodology
 
-The project uses Python, pandas, NumPy, scikit-learn, Matplotlib, and Seaborn.
+### 1. Data Exploration and Preparation
 
-Exploratory data analysis was used to examine the dataset, compare mechanical measurements, and identify differences between made and missed attempts.
+The datasets are loaded and examined for missing values, duplicate records, data types, and distributions. The four shooting mechanics are used as model features.
 
-Two classification algorithms, logistic regression and decision tree, were initially compared using five-fold stratified cross-validation and an 80/20 train-test split.
+### 2. Shooting Form Classification
 
-During cross-validation, logistic regression achieved 98.8% average accuracy and a 97.8% average F1 score. The decision tree achieved 93.8% average accuracy and an 88.7% average F1 score. Logistic regression also had lower variation in its cross-validation accuracy, making it the stronger initial model.
+Logistic regression and decision tree models are trained to classify whether a shot has normal or intentionally flawed mechanics.
 
-Logistic regression was selected for further refinement. GridSearchCV tested six regularization strengths using five-fold stratified cross-validation. The best configuration used a C value of 100, selected based on its cross-validation F1 score.
+The target variable for these models is `flawed_form`, not `shot_made`.
 
-The classification target remained `flawed_form`. The `shot_made` column was used separately to compare shooting mechanics between made and missed attempts.
+The models are evaluated using accuracy, precision, recall, F1 score, confusion matrices, and five-fold cross-validation.
+
+### 3. Model Refinement
+
+Logistic regression is refined using GridSearchCV to test different regularization values. The refined model is compared with the baseline model to evaluate whether tuning improves performance.
+
+### 4. Shooting Mechanics and Shot Outcome Analysis
+
+A separate analysis examines the relationship between individual shooting mechanics and shot outcomes.
+
+The average measurements for made and missed shots are compared for all four mechanics. Cohen's d is then calculated to measure the standardized difference between the two groups.
+
+Using standardized differences allows the mechanics to be compared more fairly, even though their measurements use different scales.
+
+The mechanics are ranked by the absolute value of Cohen's d. The mechanic with the largest standardized difference is identified as having the strongest observed statistical relationship with missed shots.
+
+The analysis also generates a written interpretation explaining the top-ranked mechanic and whether missed shots had higher or lower average measurements.
+
+This analysis uses `shot_made` to compare outcomes, but it is separate from the classification models.
 
 ## Results
 
-The baseline logistic regression model and refined logistic regression model both achieved the following results on the held-out testing data:
+### Original Dataset
 
-| Metric | Baseline | Refined |
+The original dataset's classification results showed that logistic regression performed extremely well at identifying intentionally flawed shooting form.
+
+- Logistic regression baseline test accuracy: 100%
+- Decision tree baseline test accuracy: 97.5%
+- Refined logistic regression test accuracy: 100%
+
+Hyperparameter tuning did not improve the already perfect logistic regression test performance.
+
+The statistical mechanics analysis identified **knee bend** as having the strongest relationship with missed shots.
+
+| Mechanic | Cohen's d | Ranking |
 |---|---:|---:|
-| Accuracy | 100% | 100% |
-| Precision | 100% | 100% |
-| Recall | 100% | 100% |
-| F1 Score | 100% | 100% |
+| Knee bend | 0.680 | 1 |
+| Body lean | 0.652 | 2 |
+| Release height | 0.626 | 3 |
+| Elbow alignment | 0.464 | 4 |
 
-Accuracy measures the percentage of all classifications the model got correct. Precision measures how often attempts predicted as flawed were actually flawed. Recall measures how many of the intentionally flawed attempts the model successfully identified. F1 combines precision and recall into one score.
+Missed shots had a lower average knee bend measurement (-1.316) than made shots (-0.436).
 
-The refined model achieved a cross-validation F1 score of 1.00. Although tuning did not improve the held-out test results, it confirmed that the baseline model was already performing very well on this dataset.
+### Alternate Elbow Alignment Dataset
 
-The comparison between made and missed attempts showed that missed shots had higher average body lean and elbow alignment measurements, along with lower average knee bend and release height. Body lean showed the largest difference in average measurements between the two groups, followed by knee bend, elbow alignment, and release height.
+The alternate dataset was designed to give elbow alignment a stronger relationship with shot outcomes.
 
-### Visualizations
+The classification models performed less accurately on this dataset:
 
-**Model Performance Comparison**
+- Logistic regression test accuracy: 77.5%
+- Decision tree test accuracy: 70%
+- Refined logistic regression test accuracy: 77.5%
 
-![Baseline vs. Refined Model](images/model_performance_comparison.png)
+The statistical mechanics analysis identified **elbow alignment** as having the strongest relationship with missed shots.
 
-**Shooting Mechanics by Shot Outcome**
+| Mechanic | Cohen's d | Ranking |
+|---|---:|---:|
+| Elbow alignment | 0.408 | 1 |
+| Knee bend | 0.096 | 2 |
+| Release height | 0.044 | 3 |
+| Body lean | 0.019 | 4 |
 
-![Shooting Mechanics by Shot Outcome](images/mechanics_by_shot_outcome.png)
+Missed shots had a higher average elbow alignment measurement (0.570) than made shots (0.118).
 
-**Shooting Form Distribution**
+### Comparison Between Datasets
 
-![Distribution of Shooting Form Categories](images/shooting_form_distribution.png)
+The two datasets produced different top-ranked mechanics:
+
+- Original dataset: Knee bend
+- Alternate dataset: Elbow alignment
+
+This demonstrates that the statistical analysis can identify different mechanical characteristics depending on the patterns present in the data. The alternate dataset test also showed that the analysis could identify the mechanic intentionally designed to have the strongest relationship with shot outcomes.
+
+## Visualizations
+
+The project includes visualizations to help examine model performance, shooting form distributions, and differences in mechanics between made and missed shots.
+
+Images are stored in the `images/` folder.
+
+- `model_performance_comparison.png`
+- `mechanics_by_shot_outcome.png`
+- `shooting_form_distribution.png`
+- `elbow_test_model_comparison.png`
+- `elbow_test_mechanics_by_outcome.png`
+- `elbow_test_form_distribution.png`
+
+## Repository Structure
+
+```text
+basketball-shooting-analysis/
+│
+├── data/
+│   ├── raw/
+│   │   ├── synthetic_shots.csv
+│   │   └── synthetic_shots_elbow_test.csv
+│   └── processed/
+│
+├── images/
+│   ├── model_performance_comparison.png
+│   ├── mechanics_by_shot_outcome.png
+│   ├── shooting_form_distribution.png
+│   ├── elbow_test_model_comparison.png
+│   ├── elbow_test_mechanics_by_outcome.png
+│   └── elbow_test_form_distribution.png
+│
+├── notebooks/
+│   ├── 01_data_exploration.ipynb
+│   ├── 02_mvp_model.ipynb
+│   ├── 03_model_evaluation.ipynb
+│   ├── 04_model_refinement.ipynb
+│   └── 05_elbow_alignment_test.ipynb
+│
+├── src/
+├── reports/
+├── .gitignore
+├── README.md
+└── requirements.txt
+```
+
+## How to Run the Project
+
+1. Clone the GitHub repository.
+2. Install the required packages:
+
+```bash
+pip install -r requirements.txt
+```
+
+3. Open the notebooks folder.
+4. Run the notebooks in order, starting with `01_data_exploration.ipynb`.
+5. Run `04_model_refinement.ipynb` to evaluate the original dataset and its shooting mechanics analysis.
+6. Run `05_elbow_alignment_test.ipynb` to test the alternate dataset.
 
 ## Limitations
 
-The main limitation of this project is that the dataset is entirely synthetic. The mechanical patterns and shot outcomes were intentionally programmed, so the results demonstrate how the analysis and classification model work with known patterns. They do not establish that these mechanics cause missed shots in actual basketball games.
+This project uses synthetic data rather than actual basketball shooting observations. The mechanical patterns and shot outcomes were intentionally generated to test the analysis, so the results should not be treated as verified conclusions about real basketball players.
 
-The perfect classification scores should also be interpreted cautiously because the dataset was designed to distinguish normal from flawed mechanics. The model's performance does not demonstrate how accurately it would classify shooting mechanics in real basketball footage or actual player data.
+The classification models identify intentionally flawed shooting form, not whether a shot will be made or missed.
 
-Before the final Unit 10 submission, I plan to review the model evaluation and visualizations, improve the organization and presentation of the GitHub repository, and verify that the notebooks can be run from beginning to end. I also plan to refine the interpretation of the mechanical differences and make sure the final project clearly explains what the synthetic data can and cannot demonstrate.
+The statistical analysis identifies which mechanic has the strongest observed relationship with missed shots based on standardized differences. However, a stronger statistical relationship does not establish that a mechanic causes missed shots. Additional testing with real player data would be needed to determine whether these patterns occur in actual shooting performance.
 
+## Future Improvements
+
+Future development could include:
+
+- Testing the analysis with real basketball shooting data.
+- Adding statistical significance testing to the standardized comparisons.
+- Improving the automated written interpretation of results.
+- Exploring how multiple shooting mechanics may work together.
+- Testing the analysis with additional datasets containing different mechanical patterns.
+
+## Conclusion
+
+This project demonstrates how predictive analytics and statistical analysis can be applied to basketball shooting mechanics. The classification models identify intentionally flawed shooting form, while the separate statistical analysis ranks individual mechanics based on their relationship with missed shots.
+
+Testing two datasets with different programmed patterns showed that the analysis could identify different top-ranked mechanics. This provides a foundation for future work using real basketball shooting data.
